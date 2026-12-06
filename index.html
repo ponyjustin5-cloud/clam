@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>凉一下</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 安静、轻松，像朋友拍拍肩，不说教
+   IDEA: 夏夜跳进一片落雪的湖 —— 先降温，再慢慢呼吸
+   PICTURE: 一轮会随呼吸胀缩的月亮，背景细雪一直在落
+   COLOUR and TYPE: 深湖蓝底、冰青为辅、暖月黄点睛；ZCOOL XiaoWei 标题 + Noto Sans SC
+   LAYOUT: 月亮居首，往下是捏泡泡、扔烦恼、我会的，一路往下滑 */
+:root{color-scheme:dark;--bg:#0a1c2a;--deep:#07141f;--ice:#9fe3ea;--mist:#173c4d;--moon:#ffd89e;--ink:#e6f3f6;--soft:#9bb9c4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#12344a 0%,var(--bg) 55%,var(--deep) 100%) fixed;color:var(--ink);font:16px/1.65 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-family:"ZCOOL XiaoWei",serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,4vw,34px);margin-bottom:6px}
+.band{position:relative;z-index:1;padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:980px;margin:0 auto}
+.sub{color:var(--soft);margin:0 0 20px}
+button{font:inherit;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid #3f7487;background:#12303f;color:var(--ink);cursor:pointer;transition:background .2s}
+button:hover{background:#1a4255}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+button.main{background:var(--ice);color:#0a1c2a;border-color:var(--ice);font-weight:700}
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<style>
+.hero{text-align:center;padding-top:clamp(36px,7vw,72px)}
+.hero h1{font-size:clamp(40px,8vw,60px);letter-spacing:.06em}
+.hero p{color:var(--soft);margin:10px auto 0;max-width:30em}
+.orbwrap{position:relative;height:clamp(280px,48vw,380px);display:grid;place-items:center;margin:18px 0 8px}
+.halo{position:absolute;width:min(78vw,360px);aspect-ratio:1;border-radius:50%;border:1px solid #2c5a6c;opacity:.6}
+.orb{width:min(42vw,190px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 32%,#fff6e3 0%,var(--moon) 38%,#e9a961 100%);box-shadow:0 0 60px 10px rgba(255,216,158,.35),0 0 140px 40px rgba(159,227,234,.12);transform:scale(.72);transition:transform 4s ease-in-out}
+.cue{position:absolute;bottom:4px;left:0;right:0;font-family:"ZCOOL XiaoWei",serif;font-size:clamp(24px,4vw,30px)}
+.cue small{display:block;font-family:"Noto Sans SC";font-size:14px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.cool{margin:26px auto 0;max-width:640px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;padding:0;list-style:none}
+.cool li{background:rgba(23,60,77,.55);border:1px solid #23506a;border-radius:14px;padding:12px 14px;font-size:15px;cursor:pointer;user-select:none}
+.cool li.done{opacity:.5;text-decoration:line-through}
+</style>
+<section class="band hero">
+  <h1>凉一下</h1>
+  <p>烦就烦吧，先别急着下结论说自己不行。跟着月亮喘口气。</p>
+  <div class="orbwrap">
+    <div class="halo"></div>
+    <div class="orb" id="orb"></div>
+    <div class="cue" id="cue">点下面开始<small>吸 4 秒 · 停 4 秒 · 呼 6 秒</small></div>
+  </div>
+  <div class="row">
+    <button class="main" id="breathBtn">开始呼吸</button>
+    <span id="rounds" style="color:var(--soft);font-size:14px">做满 6 轮就差不多了</span>
+  </div>
+  <ul class="cool" id="cool">
+    <li>灌一大口冰水</li><li>冷水冲一下手腕和脸</li><li>开窗 / 出门走两分钟</li><li>把手机扣过去五分钟</li>
+  </ul>
+  <p style="font-size:13px;margin-top:8px">↑ 做完的点一下划掉</p>
+</section>
+
+<style>
+.wrap{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;max-width:560px}
+.bub{aspect-ratio:1;border-radius:50%;border:0;padding:0;min-height:0;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.75) 0 12%,rgba(159,227,234,.35) 30%,rgba(159,227,234,.12) 70%);box-shadow:inset 0 0 0 1px rgba(159,227,234,.5);transition:transform .12s}
+.bub:active{transform:scale(.85)}
+.bub.pop{background:transparent;box-shadow:inset 0 0 0 1px rgba(159,227,234,.15);transform:scale(.7);pointer-events:none}
+.stat{margin-top:14px;color:var(--soft)}
+</style>
+<section class="band">
+  <h2>捏泡泡</h2>
+  <p class="sub">想砸东西的时候，来捏这个。手指用力戳，越狠越好。</p>
+  <div class="wrap" id="wrap"></div>
+  <div class="row stat" style="justify-content:flex-start">
+    <span id="popCount">已捏碎 0 个</span><button id="refill">再来一张</button>
+  </div>
+</section>
+
+<style>
+.lake{position:relative;max-width:640px}
+textarea{width:100%;min-height:120px;font:16px/1.6 inherit;font-family:inherit;color:var(--ink);background:rgba(7,20,31,.7);border:1px solid #2c5a6c;border-radius:16px;padding:14px;resize:vertical}
+.fly{position:fixed;pointer-events:none;z-index:5;color:var(--ice);font-size:18px;transition:transform 2.4s cubic-bezier(.4,.1,.6,1),opacity 2.4s}
+.ripple{height:56px;position:relative;margin-top:8px}
+.ripple i{position:absolute;left:50%;top:50%;width:20px;height:6px;border:1px solid var(--ice);border-radius:50%;transform:translate(-50%,-50%);opacity:0}
+.ripple.go i{animation:rip 2.2s ease-out forwards}.ripple.go i:nth-child(2){animation-delay:.35s}.ripple.go i:nth-child(3){animation-delay:.7s}
+@keyframes rip{0%{opacity:.9;width:20px;height:6px}100%{opacity:0;width:300px;height:60px}}
+#gone{min-height:1.6em;color:var(--soft)}
+</style>
+<section class="band">
+  <h2>扔进湖里</h2>
+  <p class="sub">脑子里那句最吵的话，打出来，然后扔掉。不会被保存，谁也看不到。</p>
+  <div class="lake">
+    <textarea id="worry" placeholder="比如：我怎么什么都学不会……"></textarea>
+    <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="main" id="toss">扔掉</button></div>
+    <div class="ripple" id="ripple"><i></i><i></i><i></i></div>
+    <p id="gone"></p>
+  </div>
+</section>
+
+<style>
+.wins{list-style:none;padding:0;margin:0 0 14px;max-width:640px}
+.wins li{display:flex;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid #1d4457}
+.wins li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--moon);box-shadow:0 0 10px var(--moon)}
+.wins span{flex:1}
+.wins button{min-height:36px;padding:0 12px;font-size:13px;background:transparent;border-color:#2c5a6c;color:var(--soft)}
+.add{display:flex;gap:8px;max-width:640px}
+.add input{flex:1;font:16px inherit;font-family:inherit;color:var(--ink);background:rgba(7,20,31,.7);border:1px solid #2c5a6c;border-radius:999px;padding:0 16px;min-height:44px}
+</style>
+<section class="band">
+  <h2>其实我会的</h2>
+  <p class="sub">“我什么都不会”这句话是假的。证据在这儿，以后做成一件事就往里加一条。</p>
+  <ul class="wins" id="wins"></ul>
+  <form class="add" id="addForm"><input id="addIn" placeholder="今天又搞定了什么？" maxlength="80"><button class="main">加上</button></form>
+</section>
+
+<style>
+footer{position:relative;z-index:1;text-align:center;padding:30px 16px 56px;color:var(--soft);font-family:"ZCOOL XiaoWei",serif;font-size:20px;min-height:3em;transition:opacity .8s}
+</style>
+<footer id="line">慢慢来，比较快。</footer>
+
+<script>
+{
+/* snow */
+const cv=document.getElementById('snow'),cx=cv.getContext('2d');let W,H,flakes=[];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const size=()=>{W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;};
+size();addEventListener('resize',size);
+for(let i=0;i<90;i++)flakes.push({x:Math.random(),y:Math.random(),r:Math.random()*2+.6,s:Math.random()*.0008+.0004,d:Math.random()*6});
+const tick=t=>{cx.clearRect(0,0,W,H);cx.fillStyle='rgba(230,245,250,.75)';
+  for(const f of flakes){if(!still){f.y+=f.s;if(f.y>1.02){f.y=-.02;f.x=Math.random();}}
+    const x=(f.x+Math.sin(t/3000+f.d)*.01)*W;cx.beginPath();cx.arc(x,f.y*H,f.r*devicePixelRatio,0,7);cx.fill();}
+  if(!still)requestAnimationFrame(tick);};
+requestAnimationFrame(tick);
+
+/* breathing */
+const orb=document.getElementById('orb'),cue=document.getElementById('cue'),btn=document.getElementById('breathBtn'),rd=document.getElementById('rounds');
+const steps=[['吸气',4,1],['停一下',4,1],['慢慢呼出去',6,.72]];let on=false,timer=null,step=0,n=0,left=0;
+const show=()=>{const[s,,sc]=steps[step];cue.innerHTML=s+'<small>'+left+'</small>';};
+const go=()=>{const[s,sec,sc]=steps[step];orb.style.transitionDuration=sec+'s';orb.style.transform='scale('+sc+')';left=sec;show();
+  timer=setInterval(()=>{left--;if(left>0){show();return;}clearInterval(timer);step=(step+1)%3;
+    if(step===0){n++;rd.textContent='第 '+n+' 轮完成'+(n>=6?' · 好多了吧':'');}go();},1000);};
+btn.onclick=()=>{on=!on;if(on){btn.textContent='停下';step=0;go();}else{clearInterval(timer);btn.textContent='继续呼吸';orb.style.transform='scale(.72)';cue.innerHTML='歇会儿也行<small>想继续就再点</small>';}};
+document.getElementById('cool').onclick=e=>{if(e.target.tagName==='LI')e.target.classList.toggle('done');};
+
+/* bubbles */
+let ac;const snd=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();
+  o.type='triangle';o.frequency.setValueAtTime(900+Math.random()*500,ac.currentTime);o.frequency.exponentialRampToValueAtTime(120,ac.currentTime+.08);
+  g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.1);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.12);}catch(e){}};
+const wrap=document.getElementById('wrap'),pc=document.getElementById('popCount');let pops=0;
+const fill=()=>{wrap.innerHTML=Array.from({length:48},(_,i)=>'<button class="bub" aria-label="泡泡'+(i+1)+'"></button>').join('');};
+fill();
+wrap.addEventListener('pointerdown',e=>{const b=e.target.closest('.bub');if(!b||b.classList.contains('pop'))return;b.classList.add('pop');snd();pops++;
+  pc.textContent='已捏碎 '+pops+' 个';if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}
+  if(!wrap.querySelector('.bub:not(.pop)'))setTimeout(fill,500);});
+document.getElementById('refill').onclick=fill;
+
+/* toss */
+const ta=document.getElementById('worry'),rip=document.getElementById('ripple'),gone=document.getElementById('gone');
+const byes=['沉下去了。它没你想的那么重。','扔了。湖很深，装得下。','咕咚。下一句？','没了。你还在，这就够了。'];
+document.getElementById('toss').onclick=()=>{const txt=ta.value.trim();if(!txt){ta.focus();return;}
+  const r=ta.getBoundingClientRect();const chars=[...txt].slice(0,120);
+  chars.forEach((c,i)=>{const s=document.createElement('span');s.className='fly';s.textContent=c;
+    s.style.left=(r.left+16+(i%24)*(Math.min(r.width-32,560)/24))+'px';s.style.top=(r.top+16+Math.floor(i/24)*26)+'px';document.body.appendChild(s);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{s.style.transform='translate('+(Math.random()*60-30)+'px,'+(120+Math.random()*80)+'px) rotate('+(Math.random()*90-45)+'deg)';s.style.opacity='0';}));
+    setTimeout(()=>s.remove(),2600);});
+  ta.value='';rip.classList.remove('go');void rip.offsetWidth;rip.classList.add('go');
+  setTimeout(()=>{gone.textContent=byes[Math.floor(Math.random()*byes.length)];},1400);};
+
+/* wins */
+const KEY='liang-wins';const seed=['一个月前完全零基础，现在已经在写网页了','自己做出了古诗生成器「诗笺」','做出了学习监督页「守望」，还放上了 GitHub','能写古诗，有自己的笔名和印章','一个人跑到另一个国家读书，扛到现在'];
+let wins;try{wins=JSON.parse(localStorage.getItem(KEY))||seed}catch(e){wins=seed.slice()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(wins))}catch(e){}};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wl=document.getElementById('wins');
+const render=()=>{wl.innerHTML=wins.map((w,i)=>'<li><span>'+esc(w)+'</span><button data-i="'+i+'" aria-label="删除">删</button></li>').join('');};
+render();
+wl.onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){wins.splice(+i,1);save();render();}};
+document.getElementById('addForm').onsubmit=e=>{e.preventDefault();const v=document.getElementById('addIn').value.trim();if(!v)return;wins.unshift(v);save();render();document.getElementById('addIn').value='';};
+
+/* footer lines */
+const lines=['慢慢来，比较快。','会焦虑，说明你在乎。','今天学不进去，明天还在。','卡住不等于不会，只是还没会。','先吃饭，先睡觉，先活着。','五年很长，今天只是一天。'];
+const ft=document.getElementById('line');let li=0;
+setInterval(()=>{ft.style.opacity=0;setTimeout(()=>{li=(li+1)%lines.length;ft.textContent=lines[li];ft.style.opacity=1;},800);},7000);
+}
+</script>
+</body></html>
